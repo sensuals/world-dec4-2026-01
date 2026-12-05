@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Draw Friday 4 December 2026 as a one-page world-news broadsheet.
 
-46 dated stories from the 4 December 2026 news bank: a Kyiv hero
-panel with a toll-by-place diagram, a pin map, 12 illustrated
-cards (#2-13), a 33-story also-list (#14-46), a UTC timeline, a
-numbers strip and a date check naming what was left out. Every
-figure is attributed in the image; one-sided claims say who
-claimed them. Scenes are flat code-drawn metaphors, not photos.
+Final edition, refreshed after the day ended everywhere: 37 dated
+stories, every one a 4 December result. A Kyiv hero panel with a
+toll-by-day diagram, a pin map, 12 illustrated cards (#2-13), a
+24-story also-list (#14-37), a UTC timeline, a numbers strip and
+a date check naming the 3 December stories left out. Every figure
+is attributed in the image; one-sided claims say who claimed them.
+Scenes are flat code-drawn metaphors, not photos.
 
 Output: entry.png beside this file, 1024x1024 PNG.
 Deterministic: fixed layout and data, no random, no network,
@@ -140,17 +141,16 @@ def hero_scene(draw, box):
         draw.ellipse([x0 + sx, y0 + sy, x0 + sx + 3, y0 + sy + 3], fill=WHITE)
 
 
-TOLL = [("Kyiv", 9), ("Kharkiv", 6), ("Zaporizhzhia", 6),
-        ("Kyiv oblast", 4), ("Odesa", 3), ("Poltava+Donetsk", 2)]
+TOLL = [("Kyiv, Dec 2", 9), ("Kyiv, Dec 3", 5), ("Kyiv, Fri eve", 2)]
 
 
 def toll_bars(draw, x, y, w):
-    draw.text((x, y), "30 DEAD IN 24 HOURS · 140+ WOUNDED",
+    draw.text((x, y), "KYIV DEAD BY DAY · 13 MOURNED FRIDAY",
               font=F(SANS_B, 12), fill=NAVY)
     y += 15
     label_w = 104
     bar_max = w - label_w - 26
-    colors = [RED, ORANGE, ORANGE, GOLD, GOLD, TEAL]
+    colors = [RED, ORANGE, NAVY]
     for i, (lab, val) in enumerate(TOLL):
         draw.text((x, y), lab, font=F(SANS_B, 10), fill=INK)
         bw = int(bar_max * val / 9)
@@ -159,8 +159,14 @@ def toll_bars(draw, x, y, w):
         draw.text((x + label_w + bw + 4, y), str(val),
                   font=F(SANS_B, 10), fill=RED)
         y += 11
-    draw.text((x, y + 1), "9+6+6+4+3+2 = 30 · Ukrainian officials",
+    draw.text((x, y + 1), "Dec 2-3: city prosecutor counts 14 dead, 88 hurt",
               font=F(SANS, 10), fill=GRAY)
+    y += 12
+    draw.text((x, y + 1), "Fri eve: 2 dead, 11+ hurt · officials via Reuters",
+              font=F(SANS, 10), fill=GRAY)
+    y += 12
+    draw.text((x, y + 1), "UN: 33+ dead, 217 hurt, 3 cities, Dec 1-3",
+              font=F(SANS_B, 10), fill=NAVY)
     return y + 12
 
 
@@ -181,16 +187,16 @@ def world_map(draw, box):
     for c in conts:
         draw.polygon([(x0 + px * w, y0 + py * h) for px, py in c],
                      fill=LAND, outline=(140, 160, 125))
-    # 1 Kyiv 2 Delhi 3 Beijing 4 Hormuz 5 Gaza 6 Kathmandu
-    # 7 Washington 8 Markets 9 Pacific 10 Vatican 11 Zurich
-    # 12 Nyala 13 California
-    pins = {1: (0.53, 0.24), 2: (0.68, 0.42), 3: (0.79, 0.29),
-            4: (0.615, 0.375), 5: (0.575, 0.34), 6: (0.71, 0.40),
-            7: (0.22, 0.32), 8: (0.20, 0.38), 9: (0.96, 0.42),
-            10: (0.50, 0.26), 11: (0.48, 0.22), 12: (0.54, 0.52),
-            13: (0.07, 0.30)}
-    leaders = {1: (0.60, 0.12), 5: (0.52, 0.44), 6: (0.76, 0.50),
-               10: (0.42, 0.34), 11: (0.40, 0.12), 8: (0.14, 0.48)}
+    # 1 Kyiv 2 Washington 3 Delhi 4 Hormuz 5 Papua 6 Beijing
+    # 7 Manila 8 Wall Street 9 Maryland 10 Rome 11 Sydney
+    # 12 Melbourne 13 Sarov
+    pins = {1: (0.53, 0.24), 2: (0.22, 0.32), 3: (0.68, 0.42),
+            4: (0.615, 0.375), 5: (0.87, 0.50), 6: (0.79, 0.29),
+            7: (0.815, 0.45), 8: (0.205, 0.37), 9: (0.235, 0.345),
+            10: (0.50, 0.265), 11: (0.895, 0.66), 12: (0.855, 0.70),
+            13: (0.605, 0.20)}
+    leaders = {8: (0.11, 0.48), 9: (0.31, 0.47), 10: (0.43, 0.36),
+               12: (0.75, 0.78), 13: (0.67, 0.09)}
     for n in sorted(pins):
         px, py = pins[n]
         cx, cy = x0 + px * w, y0 + py * h
@@ -210,12 +216,12 @@ def scene(draw, box, kind):
     """One flat metaphor strip per card; big shapes, no text."""
     x0, y0, x1, y1 = box
     w, h = x1 - x0, y1 - y0
-    sky = {"seats": (228, 231, 238), "train": (178, 205, 235),
-           "hormuz": (250, 192, 112), "tents": (150, 178, 212),
-           "nepal": (196, 224, 238), "chip": (210, 218, 235),
-           "bitcoin": (236, 224, 198), "pacific": (250, 214, 170),
-           "chapel": (224, 216, 200), "wealth": (206, 226, 214),
-           "guesthouse": (214, 198, 178), "flood": (158, 192, 222)}[kind]
+    sky = {"jobs": (232, 228, 214), "bank": (214, 226, 238),
+           "hormuz": (250, 192, 112), "papua": (196, 220, 190),
+           "train": (178, 205, 235), "stand": (230, 218, 196),
+           "chip": (210, 218, 235), "scales": (224, 220, 232),
+           "strike": (238, 226, 204), "heat": (252, 214, 150),
+           "shield": (212, 228, 220), "factory": (222, 214, 206)}[kind]
     draw.rectangle(box, fill=sky)
     if kind == "seats":
         # hemicycle: three arcs of seats, one third teal
@@ -386,107 +392,251 @@ def scene(draw, box, kind):
             xx = x0 + 8 + i * w // 5
             draw.arc([xx, y0 + h * 0.66, xx + 32, y0 + h * 0.66 + 12],
                      180, 360, fill=WHITE, width=2)
+    elif kind == "jobs":
+        base = y0 + h * 0.86
+        for i, bh in enumerate([26, 21, 15, 8]):
+            bx = x0 + w * (0.1 + i * 0.17)
+            draw.rectangle([bx, base - bh, bx + w * 0.11, base],
+                           fill=[TEAL, TEAL, GOLD, RED][i])
+        draw.line([x0 + w * 0.08, base, x0 + w * 0.72, base], fill=NAVY, width=2)
+        draw.line([(x0 + w * 0.12, y0 + h * 0.2), (x0 + w * 0.3, y0 + h * 0.34),
+                   (x0 + w * 0.5, y0 + h * 0.52), (x0 + w * 0.66, y0 + h * 0.66)],
+                  fill=RED, width=3)
+        bx = x0 + w * 0.8
+        draw.rectangle([bx - 12, y0 + h * 0.42, bx + 12, y0 + h * 0.74],
+                       fill=BROWN)
+        draw.rectangle([bx - 5, y0 + h * 0.34, bx + 5, y0 + h * 0.42],
+                       outline=BROWN, width=2)
+    elif kind == "bank":
+        base = y0 + h * 0.88
+        draw.polygon([(x0 + w * 0.12, y0 + h * 0.3), (x0 + w * 0.34, y0 + h * 0.14),
+                      (x0 + w * 0.56, y0 + h * 0.3)], fill=NAVY)
+        for i in range(4):
+            cx = x0 + w * (0.16 + i * 0.1)
+            draw.rectangle([cx, y0 + h * 0.32, cx + 6, base], fill=(230, 230, 235))
+        draw.rectangle([x0 + w * 0.1, base, x0 + w * 0.58, base + 3], fill=NAVY)
+        draw.line([(x0 + w * 0.64, y0 + h * 0.72), (x0 + w * 0.78, y0 + h * 0.5),
+                   (x0 + w * 0.92, y0 + h * 0.26)], fill=RED, width=3)
+        draw.polygon([(x0 + w * 0.92, y0 + h * 0.14), (x0 + w * 0.98, y0 + h * 0.3),
+                      (x0 + w * 0.86, y0 + h * 0.3)], fill=RED)
+    elif kind == "papua":
+        draw.polygon([(x0, y0 + h * 0.7), (x0 + w * 0.3, y0 + h * 0.34),
+                      (x0 + w * 0.55, y0 + h * 0.7)], fill=(90, 140, 90))
+        draw.polygon([(x0 + w * 0.4, y0 + h * 0.7), (x0 + w * 0.68, y0 + h * 0.42),
+                      (x1, y0 + h * 0.7)], fill=(110, 160, 105))
+        draw.rectangle([x0, y0 + h * 0.7, x1, y1], fill=(150, 124, 90))
+        for hx in (0.16, 0.44, 0.7):
+            px = x0 + w * hx
+            draw.rectangle([px, y0 + h * 0.62, px + 22, y0 + h * 0.84],
+                           fill=(232, 220, 196))
+            draw.polygon([(px - 3, y0 + h * 0.62), (px + 11, y0 + h * 0.5),
+                          (px + 25, y0 + h * 0.62)], fill=BROWN)
+        smoke(draw, x0 + w * 0.55, y0 + h * 0.4, s=0.8)
+        draw.polygon([(x0 + w * 0.8, y0 + h * 0.5), (x0 + w * 0.84, y0 + h * 0.66),
+                      (x0 + w * 0.88, y0 + h * 0.5), (x0 + w * 0.84, y0 + h * 0.58)],
+                     fill=ORANGE)
+    elif kind == "stand":
+        draw.rectangle([x0 + w * 0.3, y0 + h * 0.52, x0 + w * 0.7, y0 + h * 0.88],
+                       fill=BROWN)
+        draw.rectangle([x0 + w * 0.26, y0 + h * 0.46, x0 + w * 0.74, y0 + h * 0.54],
+                       fill=(110, 74, 48))
+        draw.ellipse([x0 + w * 0.45, y0 + h * 0.2, x0 + w * 0.55, y0 + h * 0.36],
+                     fill=(70, 60, 90))
+        draw.polygon([(x0 + w * 0.4, y0 + h * 0.46), (x0 + w * 0.6, y0 + h * 0.46),
+                      (x0 + w * 0.54, y0 + h * 0.34), (x0 + w * 0.46, y0 + h * 0.34)],
+                     fill=(70, 60, 90))
+        draw.line([(x0 + w * 0.58, y0 + h * 0.4), (x0 + w * 0.68, y0 + h * 0.24)],
+                  fill=(70, 60, 90), width=4)
+        draw.line([(x0 + w * 0.44, y0 + h * 0.44), (x0 + w * 0.36, y0 + h * 0.36)],
+                  fill=(50, 50, 56), width=2)
+        draw.ellipse([x0 + w * 0.33, y0 + h * 0.3, x0 + w * 0.39, y0 + h * 0.4],
+                     fill=(50, 50, 56))
+        draw.rectangle([x0 + w * 0.1, y0 + h * 0.62, x0 + w * 0.2, y0 + h * 0.86],
+                       fill=WHITE, outline=NAVY, width=2)
+        draw.line([x0 + w * 0.13, y0 + h * 0.7, x0 + w * 0.17, y0 + h * 0.7],
+                  fill=GRAY, width=2)
+        draw.line([x0 + w * 0.13, y0 + h * 0.76, x0 + w * 0.17, y0 + h * 0.76],
+                  fill=GRAY, width=2)
+    elif kind == "scales":
+        cx = x0 + w * 0.42
+        draw.rectangle([cx - 2, y0 + h * 0.18, cx + 2, y0 + h * 0.8], fill=NAVY)
+        draw.line([cx - 34, y0 + h * 0.26, cx + 34, y0 + h * 0.34], fill=NAVY,
+                  width=3)
+        for sx, sy in [(cx - 34, y0 + h * 0.26), (cx + 34, y0 + h * 0.34)]:
+            draw.line([sx, sy, sx - 9, sy + 12], fill=NAVY, width=1)
+            draw.line([sx, sy, sx + 9, sy + 12], fill=NAVY, width=1)
+            draw.arc([sx - 11, sy + 8, sx + 11, sy + 22], 0, 180, fill=GOLD,
+                     width=3)
+        draw.rectangle([cx - 14, y0 + h * 0.8, cx + 14, y0 + h * 0.86], fill=NAVY)
+        gx = x0 + w * 0.78
+        draw.rectangle([gx - 10, y0 + h * 0.3, gx + 10, y0 + h * 0.42], fill=BROWN)
+        draw.line([(gx, y0 + h * 0.42), (gx + 12, y0 + h * 0.68)], fill=BROWN,
+                  width=4)
+        draw.rectangle([gx - 14, y0 + h * 0.74, gx + 22, y0 + h * 0.8], fill=BROWN)
+    elif kind == "strike":
+        draw.rectangle([x0, y0 + h * 0.72, x1, y1], fill=(150, 140, 120))
+        draw.line([x0 + 6, y0 + h * 0.8, x1 - 6, y0 + h * 0.8],
+                  fill=(70, 70, 76), width=3)
+        for i in range(9):
+            tx = x0 + 12 + i * (w - 24) // 8
+            draw.line([tx, y0 + h * 0.75, tx, y0 + h * 0.85],
+                      fill=(70, 70, 76), width=2)
+        draw.rectangle([x0 + w * 0.06, y0 + h * 0.3, x0 + w * 0.06 + 3,
+                        y0 + h * 0.72], fill=(70, 70, 76))
+        draw.rectangle([x0 + w * 0.06 + 3, y0 + h * 0.3, x0 + w * 0.34,
+                        y0 + h * 0.5], fill=RED)
+        draw.rectangle([x0 + w * 0.62, y0 + h * 0.42, x0 + w * 0.86,
+                        y0 + h * 0.72], fill=(44, 54, 76))
+        draw.rectangle([x0 + w * 0.66, y0 + h * 0.5, x0 + w * 0.82,
+                        y0 + h * 0.6], fill=(255, 208, 110))
+        draw.line([(x0 + w * 0.6, y0 + h * 0.4), (x0 + w * 0.88, y0 + h * 0.74)],
+                  fill=RED, width=3)
+        draw.line([(x0 + w * 0.88, y0 + h * 0.4), (x0 + w * 0.6, y0 + h * 0.74)],
+                  fill=RED, width=3)
+    elif kind == "heat":
+        sx, sy = x0 + w * 0.78, y0 + h * 0.3
+        draw.ellipse([sx - 13, sy - 13, sx + 13, sy + 13], fill=(245, 170, 40))
+        for dx, dy in [(0, -20), (14, -14), (20, 0), (14, 14), (0, 20),
+                       (-14, 14), (-20, 0), (-14, -14)]:
+            draw.line([(sx + dx * 0.75, sy + dy * 0.75), (sx + dx, sy + dy)],
+                      fill=(245, 170, 40), width=2)
+        tx = x0 + w * 0.3
+        draw.rectangle([tx - 5, y0 + h * 0.14, tx + 5, y0 + h * 0.68],
+                       fill=WHITE, outline=NAVY, width=2)
+        draw.rectangle([tx - 3, y0 + h * 0.24, tx + 3, y0 + h * 0.68], fill=RED)
+        draw.ellipse([tx - 10, y0 + h * 0.62, tx + 10, y0 + h * 0.86], fill=RED)
+        for i in range(3):
+            ty = y0 + h * (0.24 + i * 0.14)
+            draw.line([tx + 6, ty, tx + 13, ty], fill=NAVY, width=2)
+        draw.rectangle([x0, y0 + h * 0.88, x1, y1], fill=(230, 180, 110))
+    elif kind == "shield":
+        cx = x0 + w * 0.34
+        draw.polygon([(cx, y0 + h * 0.14), (cx + 22, y0 + h * 0.24),
+                      (cx + 22, y0 + h * 0.52), (cx, y0 + h * 0.84),
+                      (cx - 22, y0 + h * 0.52), (cx - 22, y0 + h * 0.24)],
+                     fill=TEAL, outline=NAVY, width=2)
+        draw.line([(cx - 10, y0 + h * 0.46), (cx - 3, y0 + h * 0.56),
+                   (cx + 12, y0 + h * 0.34)], fill=WHITE, width=3)
+        draw.line([(cx - 16, y0 + h * 0.2), (cx + 14, y0 + h * 0.7)], fill=RED,
+                  width=3)
+        rx = x0 + w * 0.74
+        draw.rectangle([rx - 20, y0 + h * 0.34, rx + 20, y0 + h * 0.7], fill=NAVY)
+        draw.rectangle([rx - 16, y0 + h * 0.42, rx + 16, y0 + h * 0.5],
+                       fill=(255, 208, 110))
+        draw.rectangle([rx - 16, y0 + h * 0.56, rx + 4, y0 + h * 0.62],
+                       fill=WHITE)
+        draw.arc([rx - 9, y0 + h * 0.16, rx + 9, y0 + h * 0.38], 180, 360,
+                 fill=NAVY, width=3)
+    elif kind == "factory":
+        base = y0 + h * 0.86
+        draw.rectangle([x0 + w * 0.14, y0 + h * 0.5, x0 + w * 0.62, base],
+                       fill=(120, 116, 120))
+        draw.rectangle([x0 + w * 0.2, y0 + h * 0.26, x0 + w * 0.3, y0 + h * 0.5],
+                       fill=(100, 96, 100))
+        draw.rectangle([x0 + w * 0.42, y0 + h * 0.34, x0 + w * 0.5, y0 + h * 0.5],
+                       fill=(100, 96, 100))
+        smoke(draw, x0 + w * 0.25, y0 + h * 0.18, s=0.8)
+        for wx in (0.2, 0.34, 0.48):
+            draw.rectangle([x0 + w * wx, y0 + h * 0.6, x0 + w * wx + 10,
+                            y0 + h * 0.72], fill=(255, 208, 110))
+        cx, cy, r = x0 + w * 0.8, y0 + h * 0.52, 15
+        draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(230, 190, 40),
+                     width=3)
+        draw.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=(230, 190, 40))
+        for ang in (90, 210, 330):
+            import math
+            ex = cx + 11 * math.cos(math.radians(ang))
+            ey = cy - 11 * math.sin(math.radians(ang))
+            draw.ellipse([ex - 4, ey - 4, ex + 4, ey + 4], fill=(230, 190, 40))
+        draw.line([(cx - r, cy + r), (cx + r, cy - r)], fill=RED, width=3)
 
 
 # (n, status, scene, kicker, headline, detail, source_line)
 CARDS = [
-    (2, "CONFIRMED", "seats", "SOUTH ASIA · POLITICS",
-     "India parliament passes women's quota linked to delimitation",
-     "Upper house 177-65; states must ratify next. Cap 850; 33% quota; target 2029.",
-     "Reported 4 Dec · Hindu BusinessLine · TBS"),
-    (3, "CONFIRMED", "train", "EAST ASIA · DIPLOMACY",
+    (2, "OFFICIAL", "jobs", "NORTH AMERICA · ECONOMY",
+     "US loses 6,000 jobs as hiring stalls",
+     "Forecast +86,000; jobless rate 4.0%. 178,000 left workforce; Sep-Oct cut 78,000.",
+     "4 Dec 13:30 UTC · BLS · Reuters"),
+    (3, "OFFICIAL", "bank", "SOUTH ASIA · ECONOMY",
+     "India surprises with a half-point rate hike",
+     "Repo rate 6.00%, vote 5-1; inflation above 6% ceiling. FY27 growth seen 7.5%.",
+     "4 Dec 04:30 UTC · RBI · Reuters"),
+    (4, "CLAIM", "hormuz", "GULF · ENERGY",
+     "Iran says three more tankers hit sea mines",
+     "No ships named; Reuters cannot verify. Brent settles $91.63, down $1.31.",
+     "4 Dec · IRGC via Reuters"),
+    (5, "REPORTED", "papua", "OCEANIA · UNREST",
+     "Papua riots kill 62, police say",
+     "69 hurt, 11,111 displaced since Dec 1; Wamena 39 dead. Toll not verified.",
+     "4 Dec · Reuters · police"),
+    (6, "CONFIRMED", "train", "EAST ASIA · DIPLOMACY",
      "Kim returns home, hails China ties reaching new stage",
      "First state visit in over four decades; no deal announced. Home at dawn Fri 4 Dec.",
      "4 Dec · Reuters · KCNA"),
-    (4, "CONFIRMED", "hormuz", "GULF · ENERGY",
-     "Brent settles $92.94; Iran mine claims unproven",
-     "US stocks outweigh Hormuz fears; one LNG strike verified. WTI $84.36.",
-     "4 Dec · Reuters · UKMTO"),
-    (5, "CONFIRMED", "tents", "LEVANT · HUMANITARIAN",
-     "Gaza pond threatens overflow as storm floods tents",
-     "4,902 families hit; Gaza officials count 20,000 tents flooded. 1.36M in tents.",
-     "4 Dec · CARE · OCHA"),
-    (6, "OFFICIAL", "nepal", "SOUTH ASIA · DISASTER",
-     "Nepal declares 3,915 missing flood victims dead",
-     "August glacier flood; families can claim death certificates. 112 identified.",
-     "4 Dec · AP · Reuters"),
-    (7, "CONFIRMED", "chip", "NORTH AMERICA · TECHNOLOGY",
-     "Senators grill Nvidia chief over chips reaching China",
-     "Huang concedes smuggling; Lutnick subpoena set for Dec 17. Nvidia -0.76%.",
-     "4 Dec · USA TODAY"),
-    (8, "CONFIRMED", "bitcoin", "GLOBAL · CRYPTO",
-     "Bitcoin sinks below $51,000 as encryption fears trigger selloff",
-     "Lowest since 2024; $1.8B liquidations in a day. 90.2% were long positions.",
-     "4 Dec · CoinDesk"),
-    (9, "OFFICIAL", "pacific", "GLOBAL · CLIMATE",
-     "WMO warns strongest El Niño since 1950",
-     "WMO update Dec 3; peaks Dec-Jan, lasts into 2027. SST +3.6°C.",
-     "WMO update Dec 3 · WMO · Reuters"),
-    (10, "CONFIRMED", "chapel", "SOUTH EUROPE · RELIGION",
-     "Vatican finds many nuns, friars abused by superiors",
-     "24,000 reports last year; victims cite gaslighting. Report runs 192 pages.",
-     "4 Dec · AP · CNN"),
-    (11, "OFFICIAL", "wealth", "GLOBAL · WEALTH",
-     "Billionaires pass 3,000 as wealth hits record $19.7T",
-     "UBS counts 3,302; moonshot bets hold $5.6T. Wealth up about 25%.",
-     "4 Dec · UBS · AP"),
-    (12, "OFFICIAL", "guesthouse", "EAST AFRICA · SECURITY",
-     "Drone hits UN guesthouse in Nyala; staff unharmed",
-     "Guterres demands accountability; attacker unidentified. Nobody hurt.",
-     "4 Dec · UN News · CARE"),
-    (13, "CONFIRMED", "flood", "NORTH AMERICA · DISASTER",
-     "Record storm floods California, Tijuana; rescues continue",
-     "Three dead; border crossing flooded, Arizona creeks rise. 250+ evacuated.",
-     "Search continues Dec 3 · AP"),
+    (7, "CONFIRMED", "stand", "SOUTHEAST ASIA · POLITICS",
+     "Duterte testifies eight hours at her own trial",
+     "Defence rests; verdict could come Dec 17. P817.87M alleged; she cites P86.67M.",
+     "4 Dec · Reuters · UNTV"),
+    (8, "CONFIRMED", "chip", "NORTH AMERICA · MARKETS",
+     "AI stocks drag Nasdaq down 2.4%",
+     "Nvidia -7.81% to $138.81; late 10-Q cites material weaknesses. Bitcoin under $50k.",
+     "4 Dec close · AP · WSJ"),
+    (9, "CONFIRMED", "scales", "NORTH AMERICA · JUSTICE",
+     "Bolton gets six months in prison",
+     "$2.25M fine, pension forfeit; surrenders Feb 8, 2027. Prosecutors sought 5 years.",
+     "4 Dec · CNN · USA TODAY"),
+    (10, "CONFIRMED", "strike", "SOUTH EUROPE · LABOUR",
+     "24-hour general strike stops Italy's trains",
+     "Trains halted to 21:00, flights all day. Rallies in 11 cities over living costs.",
+     "4 Dec · unions · ANSA"),
+    (11, "CONFIRMED", "heat", "OCEANIA · WEATHER",
+     "Sydney swelters past 41C under total fire ban",
+     "Western suburbs 40-41.7C; CBD near 40C. First heatwave of the summer.",
+     "4 Dec · Reuters · AFP"),
+    (12, "OFFICIAL", "shield", "OCEANIA · BUSINESS",
+     "Woolworths hit by 14M-record breach, court loss",
+     "Database held 14M records; affected count still assessed. Prices ruled misleading.",
+     "4 Dec · Woolworths ASX · ACCC"),
+    (13, "OFFICIAL", "factory", "EAST EUROPE · SECURITY",
+     "Blast kills five at Russia's nuclear centre",
+     "Gunpowder charge self-detonated Thu night, officials said Fri. No radiation leaked.",
+     "4 Dec · Rosatom · AP"),
 ]
 
 ALSO = [
-    (14, "Germany summons Russian envoy, pledges IRIS-T missiles", "Reuters"),
-    (15, "Zelensky presses Washington to speed Patriot interceptors",
-     "Earth Daily Record"),
-    (16, "Ukraine hits distant Taneco refinery; Moscow claims 918 drones", "AFP"),
-    (17, "Intercepted Houthi missile debris wounds four in Riyadh", "SPA/AFP"),
-    (18, "Gaza ambulance generator fails, halting oxygen production",
-     "Quds News"),
-    (19, "UAE quits Sudan Quad; Khartoum welcomes exit", "Reuters"),
-    (20, "Dangote explores 700,000-bpd Egyptian refinery", "OPIS"),
-    (21, "Trump signs permitting overhaul to speed energy construction",
-     "Reuters"),
-    (22, "Congress sends Epstein files bill to Trump; decision pending", "CNN"),
-    (23, "US jobless claims drop to 181,000, lowest since 1969", "DOL"),
-    (24, "Stocks end mixed; Nasdaq rises, Dow slips Thursday", "AP"),
-    (25, "Buffett tributes pour in; Berkshire shares stay calm", "Berkshire"),
-    (26, "Baseball lockout hits day two; no talks scheduled", "USA TODAY"),
-    (27, "Justices split on AR-15 bans; ruling due 2027", "AP"),
-    (28, "Pennsylvania measles hits 1,771 cases, 46 counties", "PA DOH"),
-    (29, "Canada passes fast-track projects bill 169-153", "Canadian Press"),
-    (30, "Canada confirms cyberattack compromised 125,000 files", "Ottawa says"),
-    (31, "Mercosur summit opens as Brazil threatens solo Canada deal", "Reuters"),
-    (32, "Brazil economy shrinks 0.4%, first contraction since 2021", "IBGE"),
-    (33, "Poll: Sheinbaum leads Latin America approval at 63.8%", "AtlasIntel"),
-    (34, "Papua riots: toll disputed, Paniai finds 11 dead", "AP/Reuters"),
-    (35, "Hasina postpones Bangladesh return, targets year-end", "Reuters"),
-    (36, "Singapore, Malaysia leaders open Ipoh retreat Friday", "PMO Singapore"),
-    (37, "Japan, Philippines, Australia deepen defense ties", "DND"),
-    (38, "Philippine debt hits record P19.95 trillion", "Bureau of the Treasury"),
-    (39, "ADB approves $500 million Uzbekistan climate package", "ADB"),
-    (40, "New Zealand parliament deadlocks 65-65, recounts loom",
-     "Electoral Commission"),
-    (41, "Tech giants urge immediate shift to post-quantum encryption",
-     "MacRumors"),
-    (42, "Japan warns bold action as yen hovers beyond 160", "Reuters"),
-    (43, "FDA approves first targeted therapy for brain lymphoma", "FDA"),
-    (44, "Sindarov holds draw, leads Gukesh 5-3 in Geneva", "Chess.com"),
-    (45, "Four Indian women take silver as gold eludes India", "ANI"),
-    (46, "Trump calls Nobel chair ouster political control", "Reuters"),
+    (14, "Mercosur: Lula warns 'red line' as Milei takes chair", "Reuters"),
+    (15, "Kospi sinks 5.01%; Nikkei below 60,000", "AP"),
+    (16, "Paris: 40 nations vow shadow-fleet clampdown", "AP"),
+    (17, "Saudis down Houthi missile, second night running", "SPA"),
+    (18, "Gonzalez lands in Caracas after 27 months exile", "AP"),
+    (19, "Gaza storm damages 71 schools, 534 classroom tents", "Anadolu"),
+    (20, "Hong Kong: life terms for Abby Choi murder trio", "Reuters"),
+    (21, "Chess Game 9 drawn; Sindarov leads Gukesh 5.5-3.5", "FIDE"),
+    (22, "SpaceX CHORUS lifts off 12:55 UTC; spy launch scrubbed", "SpaceX"),
+    (23, "F1 Abu Dhabi: Norris tops FP2, Verstappen FP1", "FIA"),
+    (24, "Trump on Epstein bill: 'not sent to me yet'", "Reuters"),
+    (25, "Nepal hands over first 13 DNA matches; 3,915 dead", "AFP"),
+    (26, "Gambia vote eve: Barrow seeks third term Saturday", "Xinhua"),
+    (27, "DR Congo Ebola toll: 12,550 cases, 6,209 deaths to Dec 2", "WHO"),
+    (28, "Ukraine drones hit Nizhnekamsk zone; mayor confirms", "Kyiv Indep."),
+    (29, "NZ recounts begin; coalition 65 of 130, one short", "RNZ"),
+    (30, "Singapore-Malaysia leaders open Ipoh retreat", "PMO Singapore"),
+    (31, "Yen beyond 160 after Katayama-Bessent call", "Reuters"),
+    (32, "Hanukkah first candle lit at sundown", "Hebcal"),
+    (33, "Canada adds 23,900 jobs; jobless rate 6.4%", "StatsCan"),
+    (34, "Chiefs beat Rams 17-10 on Thursday night", "AP"),
+    (35, "TSMC adds $100B; Arizona commitment $365B", "Reuters"),
+    (36, "SK Hynix scraps $45B New York chip factory", "Reuters"),
+    (37, "Pennsylvania measles hits 1,804; NY reports death", "Reuters"),
 ]
 
-DATE_CHECK = ("Left out, not 4 Dec: Copernicus 2C record 2 Dec · "
-              "Aleutian M7.4 29 Nov · Gaia DR4 2 Dec · Buffett death 1 Dec · "
-              "Mauritania boat 2 Dec · Ebola first doses 1 Dec · "
-              "Dončić 45-pt game 2 Dec. Not yet: Epstein signature, "
-              "US payrolls result, Duterte testimony, SpaceX liftoffs. "
-              "Dec 3 evening UTC is Dec 4 in Asia.")
+DATE_CHECK = ("Left out, not 4 Dec: India quota vote 3 Dec · "
+              "Huang Senate hearing 3 Dec · Bitcoin plunge 3 Dec · "
+              "WMO El Nino update 3 Dec · Vatican report 3 Dec · "
+              "UBS billionaires 3 Dec · Obolon mall strike 3 Dec "
+              "(mourned Fri) · Mauritania boat sank 1-2 Dec · "
+              "Buffett death 1 Dec. Sarov blast Thu night, "
+              "announced Fri; Gonzalez landed 01:16 UTC Fri.")
 
 
 COND_B = "/usr/share/fonts/truetype/noto/NotoSans-ExtraCondensedBold.ttf"
@@ -505,21 +655,21 @@ def build():
     # masthead strip
     d.rectangle([0, 0, 1024, 26], fill=NAVY)
     d.text((10, 5), "THE WORLD ON ONE PAGE", font=F(SANS_B, 13), fill=WHITE)
-    claim = "46 DATED STORIES · 16 REGIONS · 24 FIELDS"
+    claim = "37 DATED STORIES · 18 REGIONS · 6 CONTINENTS"
     d.text((1014 - d.textlength(claim, font=F(SANS_B, 12)), 6), claim,
            font=F(SANS_B, 12), fill=WHITE)
     # title + subhead
     title = "Friday 4 December 2026"
     center(d, 512, 30, title, F(SERIF_B, 54), NAVY)
-    sub = "Kyiv mourns · India quota passes · Kim returns home"
+    sub = "Kyiv mourns, then struck again · US jobs fall 6,000 · India hikes to 6%"
     center(d, 512, 84, sub, F(SERIF_BI, 18), RED)
     # Friday timeline in UTC
     d.rectangle([8, 104, 1016, 126], fill=NAVY)
     d.text((14, 109), "FRIDAY IN UTC", font=F(SANS_B, 12), fill=GOLD)
-    events = ["00:10 Zelensky plea", "01:15 Chiefs-Rams kickoff",
-              "02:00 Duterte testifies", "09:30 F1 practice",
-              "13:30 US jobs report", "14:00 Chess Game 9",
-              "20:02 SpaceX spy launch"]
+    events = ["01:16 Gonzalez lands", "04:30 RBI to 6%",
+              "06:30 Kospi -5.01%", "12:55 CHORUS liftoff",
+              "13:30 US jobs -6,000", "14:00 Chess Game 9",
+              "18:24 Kyiv ballistic alert"]
     for size in (11, 10.5, 10, 9.5, 9):
         font = F(SANS_B, size)
         total = sum(d.textlength(e, font=font) for e in events) + 12 * 6
@@ -531,9 +681,9 @@ def build():
         x += d.textlength(ev, font=font) + 12
     # numbers strip
     d.rectangle([8, 129, 1016, 147], fill=WHITE, outline=LGRAY, width=1)
-    nums = ("30 Ukraine toll · 177-65 India vote · $92.94 Brent · "
-            "3,915 Nepal declared dead · 3,302 billionaires · "
-            "181k US jobless claims")
+    nums = ("13 mourned in Kyiv · 62 Papua toll (police) · "
+            "-6,000 US jobs · 6.00% India repo · -2.4% Nasdaq · "
+            "41.7C Sydney")
     center(d, 512, 133, nums, F(SANS_B, 12), RED)
     # hero #1
     hx0, hy0, hx1, hy1 = 8, 151, 716, 353
@@ -547,26 +697,27 @@ def build():
            font=F(SANS_B, 12), fill=RED)
     badge_right(d, hx1 - 8, hy0 + 7, "CONFIRMED")
     font, lines, size = fit_lines(
-        d, "Kyiv mourns Friday as Ukraine toll reaches 30",
+        d, "Kyiv mourns 13, then missiles strike again",
         SANS_B, (27, 26, 25, 24), tw, 2)
     y = hy0 + 26
     for ln in lines:
         d.text((tx, y), ln, font=font, fill=INK)
         y += size + 2
     y += 1
-    for ln in wrap(d, "Obolon mall strike kills 4; German embassy damaged",
+    for ln in wrap(d, "Day of mourning for Dec 2-3 strikes; evening ballistic attack kills 2",
                    F(SANS_B, 13), tw)[:2]:
         d.text((tx, y), ln, font=F(SANS_B, 13), fill=RED)
         y += 15
     y += 3
     d.text((tx, y), "WHY IT MATTERS", font=F(SANS_B, 12), fill=NAVY)
     y += 15
-    why = ("Third day of strikes on the capital. Germany summons "
-           "Russia's envoy and pledges IRIS-T missiles.")
+    why = ("UN counts 33+ killed, 217 hurt across three cities "
+           "Dec 1-3; power grid hit 40+ times in three winter "
+           "days, Kyiv says.")
     for ln in wrap(d, why, F(SANS, 12.5), tw)[:3]:
         d.text((tx, y), ln, font=F(SANS, 12.5), fill=INK)
         y += 14
-    d.text((tx, hy1 - 18), "Fri 4 Dec · Reuters · Independent · BBC",
+    d.text((tx, hy1 - 18), "Fri 4 Dec · Reuters · UN · Kyiv officials",
            font=F(SANS_B, 12), fill=GRAY)
     # map
     mx0, my0, mx1, my1 = 724, 151, 1016, 353
@@ -576,14 +727,14 @@ def build():
     d.text((mx1 - 108, my0 + 7), "pins = story numbers",
            font=F(SANS, 10), fill=GRAY)
     world_map(d, (mx0 + 8, my0 + 26, mx1 - 8, my0 + 146))
-    legend = ["1 Kyiv  2 Delhi  3 Beijing  4 Hormuz  5 Gaza",
-              "6 Kathmandu  7 Washington  8 Markets  9 Pacific",
-              "10 Vatican  11 Zurich  12 Nyala  13 California"]
+    legend = ["1 Kyiv  2 Washington  3 Delhi  4 Hormuz  5 Papua",
+              "6 Beijing  7 Manila  8 Wall St  9 Maryland  10 Rome",
+              "11 Sydney  12 Melbourne  13 Sarov"]
     ly = my0 + 150
     for ln in legend:
         d.text((mx0 + 8, ly), ln, font=F(SANS_B, 11), fill=INK)
         ly += 13
-    d.text((mx0 + 8, ly + 1), "13 mapped stories · 16 regions in all",
+    d.text((mx0 + 8, ly + 1), "13 mapped stories · 18 regions in all",
            font=F(SANS, 10), fill=GRAY)
     # cards 2-13
     cols_x = [8, 262, 516, 770]
@@ -619,14 +770,14 @@ def build():
     # also-list 14-46
     ay = 797
     d.text((8, ay), "ALSO REPORTED 4 DECEMBER", font=F(SANS_B, 14), fill=NAVY)
-    d.text((340, ay + 1), "33 more dated stories, each with its outlet",
+    d.text((340, ay + 1), "24 more dated stories, each with its outlet",
            font=F(SANS, 12), fill=GRAY)
     ay += 18
     col_x = [8, 348, 688]
     col_w = 328
     for ci in range(3):
         y = ay
-        for n, txt, outlet in ALSO[ci * 11:(ci + 1) * 11]:
+        for n, txt, outlet in ALSO[ci * 8:(ci + 1) * 8]:
             d.text((col_x[ci], y), str(n), font=F(SANS_B, 12), fill=RED)
             out_txt = "(" + outlet + ")"
             size = 12
@@ -645,17 +796,17 @@ def build():
             ow = d.textlength(out_txt, font=F(SANS, size))
             d.text((col_x[ci] + col_w - ow, y), out_txt,
                    font=F(SANS, size), fill=GRAY)
-            y += 13.4
+            y += 16.5
     # date check
-    dy = 966
-    d.rectangle([8, dy, 1016, dy + 30], fill=(252, 240, 238),
+    dy = 952
+    d.rectangle([8, dy, 1016, dy + 44], fill=(252, 240, 238),
                 outline=RED, width=1)
-    d.rectangle([8, dy, 110, dy + 30], fill=RED)
-    d.text((16, dy + 8), "DATE CHECK", font=F(SANS_B, 12), fill=WHITE)
-    lines = wrap(d, DATE_CHECK, F(SANS, 11), 1016 - 118 - 8)[:2]
+    d.rectangle([8, dy, 110, dy + 44], fill=RED)
+    d.text((16, dy + 15), "DATE CHECK", font=F(SANS_B, 12), fill=WHITE)
+    lines = wrap(d, DATE_CHECK, F(SANS, 10.5), 1016 - 118 - 8)[:3]
     ly = dy + 3
     for ln in lines:
-        d.text((118, ly), ln, font=F(SANS, 11), fill=INK)
+        d.text((118, ly), ln, font=F(SANS, 10.5), fill=INK)
         ly += 13
     # footer legend
     d.rectangle([0, 1000, 1024, 1024], fill=NAVY)
