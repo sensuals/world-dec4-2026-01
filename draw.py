@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Draw Friday 4 December 2026 as a one-page world-news broadsheet.
 
-Final edition v3, refreshed after the day ended everywhere: 29
+Final edition v4, refreshed after the day ended everywhere: 37
 dated stories, every one a 4 December result. Three hero panels
-(US jobs, Kyiv mourning, Hormuz claim), a numbers strip, 10
-illustrated cards (#4-13) each with a why-it-matters line, a pin
-map, 16 also-briefs and a date check naming the 3 December
-stories left out. Every figure
+(US jobs, Kyiv mourning, Hormuz claim), a numbers strip, a UTC
+timeline, 10 illustrated cards (#4-13) each with a
+why-it-matters line, a pin map, 24 also-briefs and a date check
+naming the 3 December stories left out. Every figure
 is attributed in the image; one-sided claims say who claimed them.
 Scenes are flat code-drawn metaphors, not photos.
 
@@ -110,9 +110,11 @@ def hero_scene(draw, box):
     x0, y0, x1, y1 = box
     draw.rectangle(box, fill=(196, 214, 232))
     base = y1 - 14
+    scale = (y1 - y0) / 93.0
     buildings = [(8, 34, 44), (48, 26, 64), (80, 38, 36), (124, 24, 68),
                  (154, 34, 48), (194, 28, 60), (228, 36, 40), (268, 24, 66)]
-    for dx, bw, bh in buildings:
+    for dx, bw, bh0 in buildings:
+        bh = max(12, int(bh0 * scale))
         draw.rectangle([x0 + dx, base - bh, x0 + dx + bw, base],
                        fill=(30, 44, 70))
         draw.rectangle([x0 + dx, base - bh, x0 + dx + bw, base - bh + 4],
@@ -129,7 +131,7 @@ def hero_scene(draw, box):
     draw.rectangle([mx0 - 3, base - 40, mx1 + 3, base - 32], fill=(70, 56, 48))
     draw.rectangle([mx0 + 10, base - 24, mx0 + 34, base - 8], fill=(40, 34, 30))
     draw.rectangle([mx0 + 52, base - 24, mx0 + 76, base - 8], fill=(40, 34, 30))
-    smoke(draw, mx0 + 44, base - 52, s=0.9)
+    smoke(draw, mx0 + 44, max(y0 + 20, base - 52), s=0.9)
     # half-mast flag: blue over yellow, lowered on the pole
     px = x0 + 36
     draw.rectangle([px, y0 + 10, px + 3, base], fill=(60, 60, 66))
@@ -655,7 +657,7 @@ def build():
     # masthead strip
     d.rectangle([0, 0, 1024, 26], fill=NAVY)
     d.text((10, 5), "THE WORLD IN ONE DAY", font=F(SANS_B, 13), fill=WHITE)
-    claim = "29 DATED STORIES · 6 CONTINENTS · TIMES UTC"
+    claim = "37 DATED STORIES · 6 CONTINENTS · TIMES UTC"
     d.text((1014 - d.textlength(claim, font=F(SANS_B, 12)), 6), claim,
            font=F(SANS_B, 12), fill=WHITE)
     center(d, 512, 28, "Friday 4 December 2026", F(SERIF_B, 52), NAVY)
@@ -674,44 +676,60 @@ def build():
         d.text((tx + 8, 104), big, font=F(SANS_B, 24), fill=RED)
         d.text((tx + 8, 133), lab, font=F(SANS, 10.5), fill=INK)
         tx += 150
+    # Friday timeline in UTC
+    d.rectangle([8, 152, 1016, 172], fill=NAVY)
+    d.text((14, 156), "FRIDAY IN UTC", font=F(SANS_B, 11), fill=GOLD)
+    events = ["01:16 Gonzalez lands", "04:30 RBI to 6%",
+              "06:30 Kospi -5.01%", "12:55 CHORUS liftoff",
+              "13:30 US jobs -6,000", "14:00 Chess Game 9",
+              "18:24 Kyiv ballistic alert"]
+    for size in (11, 10.5, 10, 9.5):
+        font = F(SANS_B, size)
+        total = sum(d.textlength(e, font=font) for e in events) + 12 * 6
+        if 140 + total <= 1010:
+            break
+    x = 140
+    for ev in events:
+        d.text((x, 157), ev, font=font, fill=WHITE)
+        x += d.textlength(ev, font=font) + 12
     # three heroes
     heroes = [
         (1, "OFFICIAL", "jobs", "UNITED STATES · ECONOMY",
          "U.S. unexpectedly sheds 6,000 jobs",
-         "Payrolls fell 6,000 vs +86,000 forecast; jobless rate 4.0%. Sep-Oct revised down 78,000.",
+         "Payrolls -6,000 vs +86,000 forecast; jobless 4.0%; Sep-Oct cut 78,000.",
          "Last major jobs data before the Fed's Dec 9 rate decision.",
          "BLS · Reuters"),
         (2, "CONFIRMED", "kyiv", "UKRAINE · WAR",
          "Kyiv holds day of mourning for 13 killed",
-         "Flags half-mast for Dec 2-3 strikes; evening ballistic attack kills 2, wounds 11+.",
+         "Flags half-mast. Dead by day: Dec 2: 9, Dec 3: 5, Fri eve: 2.",
          "UN counts 33+ dead, 217 hurt in three cities Dec 1-3.",
          "Kyiv officials · Reuters · UN"),
         (3, "CLAIM", "hormuz", "IRAN · STRAIT OF HORMUZ",
          "Iran says 3 tankers hit sea mines",
-         "IRGC claim, not independently verified; no ship named. Brent settles $91.63.",
+         "IRGC claim, unverified; no ship named. Brent settles $91.63.",
          "About a fifth of the world's oil passed through this strait.",
          "IRGC via Reuters"),
     ]
     for i, (n, status, kind, kicker, head, detail, why, src) in enumerate(heroes):
         hx = 8 + i * 340
-        hy, hw, hh = 152, 332, 204
+        hy, hw, hh = 176, 332, 186
         d.rectangle([hx, hy, hx + hw, hy + hh], fill=WHITE, outline=NAVY, width=2)
         if kind == "kyiv":
-            hero_scene(d, (hx + 1, hy + 1, hx + hw - 1, hy + 80))
+            hero_scene(d, (hx + 1, hy + 1, hx + hw - 1, hy + 62))
         else:
-            scene(d, (hx + 1, hy + 1, hx + hw - 1, hy + 80), kind)
+            scene(d, (hx + 1, hy + 1, hx + hw - 1, hy + 62), kind)
         if kind == "jobs":
-            d.text((hx + hw - 118, hy + 18), "-6,000", font=F(SANS_B, 30), fill=RED)
+            d.text((hx + hw - 118, hy + 12), "-6,000", font=F(SANS_B, 28), fill=RED)
         numcircle(d, hx + 6, hy + 6, n, r=12)
         badge_right(d, hx + hw - 6, hy + 6, status)
-        d.text((hx + 10, hy + 84), kicker, font=F(SANS_B, 11), fill=RED)
+        d.text((hx + 10, hy + 66), kicker, font=F(SANS_B, 11), fill=RED)
         font, lines, size = fit_lines(d, head, SANS_B, (23, 22, 21, 20), hw - 20, 2)
-        y = hy + 98
+        y = hy + 80
         for ln in lines:
             d.text((hx + 10, y), ln, font=font, fill=INK)
             y += size + 1
         y += 2
-        for ln in wrap(d, detail, F(SANS, 11.5), hw - 20)[:3]:
+        for ln in wrap(d, detail, F(SANS, 11.5), hw - 20)[:2]:
             d.text((hx + 10, y), ln, font=F(SANS, 11.5), fill=INK)
             y += 13
         d.rectangle([hx + 10, hy + hh - 42, hx + hw - 10, hy + hh - 20],
@@ -777,7 +795,7 @@ def build():
          "Rosatom · AP"),
     ]
     cols_x = [8, 212, 416, 620, 824]
-    rows_y = [362, 540]
+    rows_y = [368, 546]
     cw, chh = 192, 172
     for i, (n, status, kind, kicker, head, detail, why, src) in enumerate(cards):
         cx = cols_x[i % 5]
@@ -808,20 +826,20 @@ def build():
             wy += 11
         d.text((cx + 7, cy + chh - 13), src, font=F(SANS, 9.5), fill=GRAY)
     # bottom: map + also briefs
-    by = 718
-    d.rectangle([8, by, 308, by + 228], fill=WHITE, outline=NAVY, width=2)
+    by = 724
+    d.rectangle([8, by, 308, by + 222], fill=WHITE, outline=NAVY, width=2)
     d.text((16, by + 6), "WHERE IT HAPPENED · PINS 1-13", font=F(SANS_B, 12), fill=NAVY)
-    world_map(d, (16, by + 26, 300, by + 168))
+    world_map(d, (16, by + 26, 300, by + 162))
     legend = ["1 Washington  2 Kyiv  3 Hormuz  4 Delhi",
               "5 Melbourne  6 Seoul  7 Maryland  8 Rome",
               "9 Papua  10 Manila  11 Beijing  12 Sydney  13 Sarov"]
-    ly = by + 174
+    ly = by + 168
     for ln in legend:
         d.text((16, ly), ln, font=F(SANS_B, 10.5), fill=INK)
         ly += 12
     d.text((16, ly + 2), "13 mapped stories · 6 continents", font=F(SANS, 10), fill=GRAY)
-    d.rectangle([316, by, 1016, by + 228], fill=WHITE, outline=NAVY, width=2)
-    d.text((326, by + 6), "ALSO ON FRIDAY 4 DECEMBER · 16 MORE VERIFIED STORIES",
+    d.rectangle([316, by, 1016, by + 222], fill=WHITE, outline=NAVY, width=2)
+    d.text((326, by + 6), "ALSO ON FRIDAY 4 DECEMBER · 24 MORE VERIFIED STORIES",
            font=F(SANS_B, 13), fill=NAVY)
     briefs = [
         ("CANADA", "Adds 23,900 jobs; jobless 6.4%", "StatsCan"),
@@ -840,12 +858,20 @@ def build():
         ("CONGO", "Ebola toll 12,550 cases, 6,209 deaths to Dec 2", "WHO"),
         ("U.S. CHIPS", "TSMC adds $100B; Arizona commitment $365B", "Reuters"),
         ("NZ", "Recounts begin; coalition 65/130, one short", "RNZ"),
+        ("UKRAINE", "Drones hit Nizhnekamsk zone; mayor confirms", "Kyiv Indep."),
+        ("UKRAINE", "Power grid hit 40+ times; Dnipro cuts power", "Shmyhal"),
+        ("INDIA", "Women's quota sent to states; no ratification yet", "Rijiju"),
+        ("YEN", "Beyond 160 after Katayama-Bessent call", "Reuters"),
+        ("SINGAPORE", "Malaysia leaders open Ipoh retreat", "PMO"),
+        ("SK HYNIX", "Scraps $45B New York chip factory plan", "Reuters"),
+        ("MEASLES", "Pennsylvania hits 1,804; NY reports death", "Reuters"),
+        ("HANUKKAH", "First candle lit at sundown Friday", "Hebcal"),
     ]
     col_x = [326, 676]
     col_w = 330
     for ci in range(2):
         y = by + 28
-        for lead, txt, outlet in briefs[ci * 8:(ci + 1) * 8]:
+        for lead, txt, outlet in briefs[ci * 12:(ci + 1) * 12]:
             d.text((col_x[ci], y), lead, font=F(SANS_B, 11), fill=RED)
             lw = d.textlength(lead + "  ", font=F(SANS_B, 11))
             body = txt
@@ -858,7 +884,7 @@ def build():
             ow = d.textlength("(" + outlet + ")", font=F(SANS, size))
             d.text((col_x[ci] + col_w - ow, y), "(" + outlet + ")",
                    font=F(SANS, size), fill=GRAY)
-            y += 26
+            y += 17
     # date check
     dy = 952
     d.rectangle([8, dy, 1016, dy + 44], fill=(252, 240, 238), outline=RED, width=1)
